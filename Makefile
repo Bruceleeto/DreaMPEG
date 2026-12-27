@@ -2,6 +2,7 @@
 # make play    build/dreampeg-play, a player for the PC (SDL2)
 # make dc      build/dc/libdreampeg.a, and dreampeg.elf, which plays romdisk/movie.dcm (PROFILE=1:
 #              with decode time by stage; ICACHE=1 with it: instruction cache stalls, not read misses)
+# make cdi MOVIE=x.dcm   dreampeg.cdi, a disc that boots and plays x.dcm (needs mkdcdisc)
 # make clean   the built files
 KOS_ENV ?= /opt/toolchains/dc/kos/environ.sh
 CFLAGS ?= -O2 -g
@@ -19,7 +20,7 @@ DC_CFLAGS := -std=gnu11 -O3 -g -ffast-math -DNDEBUG -Wall -Wextra -Iinclude \
 DC_BUILD := build/dc$(if $(PROFILE),-profile)$(if $(ICACHE),-icache)
 DC_LIB := $(DC_BUILD)/libdreampeg.a
 
-.PHONY: all play dc clean FORCE
+.PHONY: all play dc cdi clean FORCE
 all: build/dcm-encode build/dcm-adpcm build/dcm-decode
 play: build/dreampeg-play
 dc: dreampeg.elf
@@ -61,5 +62,15 @@ build/romdisk.o: $(wildcard romdisk/*) Makefile
 dreampeg.elf: examples/dreamcast/main.c build/romdisk.o $(DC_LIB) FORCE
 	. $(KOS_ENV) && kos-cc -O3 -g -Wall -Wextra -Iinclude -o $@ examples/dreamcast/main.c build/romdisk.o $(DC_LIB) -lm
 
+build/disc.elf: examples/dreamcast/main.c $(DC_LIB) FORCE
+	. $(KOS_ENV) && kos-cc -O3 -g -Wall -Wextra -Iinclude '-DMOVIE="/cd/movie.dcm"' -o $@ examples/dreamcast/main.c $(DC_LIB) -lm
+
+# Padded to a whole CD, so the movie's at the edge, where the drive's quickest
+cdi: build/disc.elf
+	@test -f "$(MOVIE)" || { echo "make cdi MOVIE=movie.dcm"; exit 1; }
+	@d=$$(mktemp -d) && cp "$(MOVIE)" $$d/movie.dcm && \
+	    mkdcdisc -e build/disc.elf -f $$d/movie.dcm -o dreampeg.cdi -n DreaMPEG; \
+	    s=$$?; rm -rf "$$d"; exit $$s
+
 clean:
-	rm -rf build dreampeg.elf
+	rm -rf build dreampeg.elf dreampeg.cdi

@@ -20,7 +20,39 @@ make
 python3 tools/dcm_pack.py movie.mp4 movie.dcm --rate 3M
 ```
 
-It's scaled to fit 640x360; `--size 640x480` changes that. `--help` has the rest.
+That makes it 640x360. For another size, add `--size`:
+
+```
+python3 tools/dcm_pack.py movie.mp4 movie.dcm --size 512x288 --rate 2M
+```
+
+### Which size?
+
+| `--size` | `--rate` | Shape | A minute, at most | On a Dreamcast |
+|---|---|---|---|---|
+| `320x240` | `1M` | 4:3 | 10 MB | the lightest |
+| `480x360` | `2500k` | 4:3 | 21 MB | lighter than 640x360 |
+| `512x288` | `2M` | 16:9 | 18 MB | lighter than 640x360 |
+| `640x272` | `2500k` | 2.35:1 (cinema) | 21 MB | lighter than 640x360 |
+| **`640x360`** | `3M` | 16:9 | 25 MB | **the best for most movies**: 30 fps on a real one |
+| `640x480` | `3M` | 4:3 | 25 MB | the biggest there is; likely to drop frames in busy scenes at 30 fps |
+
+- **Pick the size with your movie's shape.** With another the picture isn't stretched, but black bars
+  are added. Any size up to 640x480 works; multiples of 16 are the most efficient.
+- **The player needs no changes.** It reads the size from the file and scales it to fill the screen.
+- **Frames dropped?** Use a smaller size, or a lower `--rate`.
+- **File too big?** Lower `--rate`. It's a target, so easy movies come out smaller.
+- **Frame rate:** the movie's own up to 30 a second, and half of it above that.
+
+Other options:
+
+| | |
+|---|---|
+| `--rate 3M` | video bits a second (2M if you don't say); sound adds 0.35M |
+| `--start 60 --seconds 30` | only this part, to try the settings on |
+| `--quick` | half the time to convert, but busy scenes look worse |
+| `--video-only` | no sound |
+| `--interlaced` | for an interlaced movie that shows combing |
 
 ## Play it on a Dreamcast
 
@@ -28,19 +60,29 @@ You need KallistiOS with GCC 15 or later, and sh4zam from kos-ports.
 
 ```
 git submodule update --init
+```
+
+### On a disc
+
+This needs [mkdcdisc](https://gitlab.com/simulant/mkdcdisc) too.
+
+```
+make cdi MOVIE=movie.dcm
+```
+
+That makes `dreampeg.cdi`, which boots and plays your movie: burn it to a CD-R, or open it in an
+emulator. A 700 MB CD-R holds about 30 to 40 minutes at 640x360. Start stops the movie.
+
+### A quick test, without a disc
+
+```
 make dc
-```
-
-That makes `dreampeg.elf`, with `romdisk/movie.dcm` inside it, so it runs on its own:
-
-```
 dc-tool-ip -t <address> -x dreampeg.elf
 ```
 
-To play your own, put it there as `movie.dcm` and `make dc` again. The movie has to fit in the
-Dreamcast's memory with everything else, so keep it to about 8 MB; longer ones go on the disc, and a
-game plays them with `dcm_play("/cd/movie.dcm",NULL)`. `make dc PROFILE=1` prints where the decoder's
-time goes.
+`dreampeg.elf` has `romdisk/movie.dcm` inside it, a short trailer. To try another, put it there and
+`make dc` again. It has to fit in the Dreamcast's memory, so keep it to about 8 MB. `make dc PROFILE=1`
+prints where the decoder's time goes.
 
 ### In your own game
 
