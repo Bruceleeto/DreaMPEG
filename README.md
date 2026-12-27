@@ -16,6 +16,8 @@ It has three parts:
 [`dreampeg-demo.cdi`](dreampeg-demo.cdi) is a disc image with a short trailer at 640x360: burn it to a
 CD-R, or open it in an emulator. Start stops it.
 
+> **Testing on Flycast?** Use the latest dev build, or the sound may not work.
+
 ## Convert a movie
 
 You need ffmpeg, Python 3, a C compiler and make.
