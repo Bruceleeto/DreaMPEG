@@ -33,3 +33,7 @@ www.bigbuckbunny.org, under the Creative Commons Attribution 3.0 licence
 (https://creativecommons.org/licenses/by/3.0/), scaled to 640x360 and converted.
 
 aicaflow/ is a submodule with its own licence.
+
+dreampeg-demo.cdi has the same movie, and KallistiOS (https://github.com/KallistiOS/KallistiOS),
+sh4zam (https://github.com/gyrovorbis/sh4zam) and AICAflow (https://github.com/dfchil/AICAflow)
+built in, each under its own licence.

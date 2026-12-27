@@ -65,11 +65,10 @@ dreampeg.elf: examples/dreamcast/main.c build/romdisk.o $(DC_LIB) FORCE
 build/disc.elf: examples/dreamcast/main.c $(DC_LIB) FORCE
 	. $(KOS_ENV) && kos-cc -O3 -g -Wall -Wextra -Iinclude '-DMOVIE="/cd/movie.dcm"' -o $@ examples/dreamcast/main.c $(DC_LIB) -lm
 
-# Padded to a whole CD, so the movie's at the edge, where the drive's quickest
 cdi: build/disc.elf
 	@test -f "$(MOVIE)" || { echo "make cdi MOVIE=movie.dcm"; exit 1; }
 	@d=$$(mktemp -d) && cp "$(MOVIE)" $$d/movie.dcm && \
-	    mkdcdisc -e build/disc.elf -f $$d/movie.dcm -o dreampeg.cdi -n DreaMPEG; \
+	    mkdcdisc -e build/disc.elf -f $$d/movie.dcm -o dreampeg.cdi -n DreaMPEG -N; \
 	    s=$$?; rm -rf "$$d"; exit $$s
 
 clean:

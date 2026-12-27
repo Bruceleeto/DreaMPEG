@@ -11,6 +11,11 @@ It has three parts:
 - **A Dreamcast library** that plays a `.dcm` full screen in one call.
 - **A decoder in plain C** for everything else, with a small player for the PC.
 
+## Try it
+
+[`dreampeg-demo.cdi`](dreampeg-demo.cdi) is a disc image with a short trailer at 640x360: burn it to a
+CD-R, or open it in an emulator. Start stops it.
+
 ## Convert a movie
 
 You need ffmpeg, Python 3, a C compiler and make.
