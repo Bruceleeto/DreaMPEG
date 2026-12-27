@@ -1,0 +1,3 @@
+[submodule "aicaflow"]
+	path = aicaflow
+	url = https://github.com/dfchil/AICAflow.git
